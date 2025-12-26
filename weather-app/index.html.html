@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #141e30, #243b55);
+        }
+
+        .weather-app {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            width: 300px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.dark .weather-app {
+            background: #1e1e1e;
+            color: #ffffff;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: inherit;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+        }
+
+        body.dark input {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4facfe;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #00c6fb;
+        }
+
+        .result {
+            margin-top: 15px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body onload="getUserLocation()">
+
+<div class="weather-app">
+    <button class="toggle-btn" onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+    <h1>Weather App</h1>
+
+    <input type="text" id="locationInput" placeholder="Enter city name">
+    <button onclick="getWeatherByCity()">Search City</button>
+
+    <div id="weatherResult" class="result">📍 Detecting your location...</div>
+</div>
+
+<script>
+    const apiKey = "15e072f9ed90483598d51359252612";
+
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark");
+    }
+
+    // AUTO LOCATION
+    function getUserLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    getWeatherByCoords(lat, lon);
+                },
+                () => {
+                    document.getElementById("weatherResult").innerHTML =
+                        "❌ Location access denied";
+                }
+            );
+        } else {
+            document.getElementById("weatherResult").innerHTML =
+                "Geolocation not supported";
+        }
+    }
+
+    function getWeatherByCoords(lat, lon) {
+        const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${lat},${lon}&aqi=yes`;
+        fetchWeather(url);
+    }
+
+    function getWeatherByCity() {
+        const city = document.getElementById("locationInput").value;
+        if (city === "") {
+            alert("Please enter a city name");
+            return;
+        }
+        const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`;
+        fetchWeather(url);
+    }
+
+    function fetchWeather(url) {
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById("weatherResult").innerHTML =
+                        "Location not found ❌";
+                } else {
+                    document.getElementById("weatherResult").innerHTML = `
+                        <p><strong>${data.location.name}, ${data.location.country}</strong></p>
+                        <p>🌡 ${data.current.temp_c} °C</p>
+                        <p>☁ ${data.current.condition.text}</p>
+                    `;
+                }
+            })
+            .catch(() => {
+                document.getElementById("weatherResult").innerHTML =
+                    "Error loading data";
+            });
+    }
+</script>
+
+</body>
+</html>
